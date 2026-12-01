@@ -1,0 +1,267 @@
+import Testing
+
+@testable import IEEE_1003_Test_Support
+
+enum `IEEE.1003.UtilitySyntax.Tokenizer Tests` {}
+
+extension `IEEE.1003.UtilitySyntax.Tokenizer Tests` {
+    @Suite
+    struct Test {
+        @Suite
+        struct Unit {
+
+            @Test
+            func `single short flag`() throws {
+                var argv: [String] = ["-f"]
+                let tokens = try IEEE.`1003`.UtilitySyntax.Tokenizer().parse(&argv)
+                #expect(tokens.map(\.kind) == [.shortFlag("f")])
+                #expect(argv.isEmpty)
+            }
+
+            @Test
+            func `short flag with concatenated value`() throws {
+                var argv: [String] = ["-fvalue"]
+                let tokens = try IEEE.`1003`.UtilitySyntax.Tokenizer().parse(&argv)
+                #expect(
+                    tokens.map(\.kind) == [
+                        .shortFlag("f"),
+                        .shortValue("value"),
+                    ]
+                )
+            }
+
+            @Test
+            func `cluster shaped default`() throws {
+                var argv: [String] = ["-abc"]
+                let tokens = try IEEE.`1003`.UtilitySyntax.Tokenizer().parse(&argv)
+
+                #expect(
+                    tokens.map(\.kind) == [
+                        .shortFlag("a"),
+                        .shortValue("bc"),
+                    ]
+                )
+            }
+
+            @Test
+            func `end of options`() throws {
+                var argv: [String] = ["--", "value"]
+                let tokens = try IEEE.`1003`.UtilitySyntax.Tokenizer().parse(&argv)
+                #expect(
+                    tokens.map(\.kind) == [
+                        .endOfOptions,
+                        .operand("value"),
+                    ]
+                )
+            }
+
+            @Test
+            func `operand only`() throws {
+                var argv: [String] = ["hello"]
+                let tokens = try IEEE.`1003`.UtilitySyntax.Tokenizer().parse(&argv)
+                #expect(tokens.map(\.kind) == [.operand("hello")])
+            }
+
+            @Test
+            func `bare dash is operand`() throws {
+                var argv: [String] = ["-"]
+                let tokens = try IEEE.`1003`.UtilitySyntax.Tokenizer().parse(&argv)
+                #expect(tokens.map(\.kind) == [.operand("-")])
+            }
+
+            @Test
+            func `empty argv`() throws {
+                var argv: [String] = []
+                let tokens = try IEEE.`1003`.UtilitySyntax.Tokenizer().parse(&argv)
+                #expect(tokens.isEmpty)
+            }
+
+            @Test
+            func `multiple separate short flags`() throws {
+                var argv: [String] = ["-f", "-v", "-z"]
+                let tokens = try IEEE.`1003`.UtilitySyntax.Tokenizer().parse(&argv)
+                #expect(
+                    tokens.map(\.kind) == [
+                        .shortFlag("f"),
+                        .shortFlag("v"),
+                        .shortFlag("z"),
+                    ]
+                )
+            }
+
+            @Test
+            func `mixed sequence`() throws {
+                var argv: [String] = ["-f", "value", "--", "operand"]
+                let tokens = try IEEE.`1003`.UtilitySyntax.Tokenizer().parse(&argv)
+                #expect(
+                    tokens.map(\.kind) == [
+                        .shortFlag("f"),
+                        .operand("value"),
+                        .endOfOptions,
+                        .operand("operand"),
+                    ]
+                )
+            }
+        }
+
+        @Suite
+        struct `Edge Case` {
+
+            @Test
+            func `non alphanumeric short flag`() throws {
+                var argv: [String] = ["-!"]
+                do throws(IEEE.`1003`.UtilitySyntax.Error) {
+                    _ = try IEEE.`1003`.UtilitySyntax.Tokenizer().parse(&argv)
+                    Issue.record("Expected throw")
+                } catch let error {
+                    switch error {
+                    case .invalidShortFlagCharacter(let found, let argvIndex, let byteOffset):
+                        #expect(found == "!")
+                        #expect(argvIndex == 0)
+                        #expect(byteOffset == 1)
+
+                    case .leadingDashWithoutFlag, .emptyArgvElement:
+                        Issue.record("Wrong error case: \(error)")
+                    }
+                }
+            }
+        }
+
+        @Suite
+        struct Integration {
+
+            @Test
+            func `token ranges are monotonic`() throws {
+                var argv: [String] = ["-f", "value", "--", "operand"]
+                let tokens = try IEEE.`1003`.UtilitySyntax.Tokenizer().parse(&argv)
+
+                var lastStart: Text.Position? = nil
+                for token in tokens {
+                    if let last = lastStart {
+                        #expect(token.range.start >= last)
+                    }
+                    lastStart = token.range.start
+                }
+            }
+
+            @Test
+            func `input consumed fully`() throws {
+                var argv: [String] = ["-f", "operand"]
+                _ = try IEEE.`1003`.UtilitySyntax.Tokenizer().parse(&argv)
+                #expect(argv.isEmpty)
+            }
+        }
+    }
+}
+
+enum `IEEE.1003.UtilitySyntax.Guideline Tests` {}
+
+extension `IEEE.1003.UtilitySyntax.Guideline Tests` {
+    @Suite
+    struct Test {
+        @Suite
+        struct Unit {
+            @Test
+            func `g3 accepts alphanumeric`() {
+                #expect(IEEE.`1003`.UtilitySyntax.Guideline.G3.isValid("a"))
+                #expect(IEEE.`1003`.UtilitySyntax.Guideline.G3.isValid("Z"))
+                #expect(IEEE.`1003`.UtilitySyntax.Guideline.G3.isValid("5"))
+            }
+
+            @Test
+            func `g4 option shape`() {
+                #expect(IEEE.`1003`.UtilitySyntax.Guideline.G4.isOptionShaped("-f"))
+                #expect(IEEE.`1003`.UtilitySyntax.Guideline.G4.isOptionShaped("-fvalue"))
+                #expect(IEEE.`1003`.UtilitySyntax.Guideline.G4.isOptionShaped("-abc"))
+
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G4.isOptionShaped("-"))
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G4.isOptionShaped("--"))
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G4.isOptionShaped("operand"))
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G4.isOptionShaped(""))
+            }
+
+            @Test
+            func `g5 cluster validation`() {
+                #expect(IEEE.`1003`.UtilitySyntax.Guideline.G5.isValidCluster("abc"))
+                #expect(IEEE.`1003`.UtilitySyntax.Guideline.G5.isValidCluster("xvf"))
+                #expect(IEEE.`1003`.UtilitySyntax.Guideline.G5.isValidCluster("a"))
+
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G5.isValidCluster(""))
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G5.isValidCluster("a!b"))
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G5.isValidCluster("a-b"))
+            }
+
+            @Test
+            func `g10 end of options`() {
+                #expect(IEEE.`1003`.UtilitySyntax.Guideline.G10.isEndOfOptions("--"))
+
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G10.isEndOfOptions("-"))
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G10.isEndOfOptions("---"))
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G10.isEndOfOptions("--foo"))
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G10.isEndOfOptions(""))
+            }
+
+            @Test
+            func `all guideline descriptions exist`() {
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G1.description.isEmpty)
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G2.description.isEmpty)
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G3.description.isEmpty)
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G4.description.isEmpty)
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G5.description.isEmpty)
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G6.description.isEmpty)
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G7.description.isEmpty)
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G8.description.isEmpty)
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G9.description.isEmpty)
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G10.description.isEmpty)
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G11.description.isEmpty)
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G12.description.isEmpty)
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G13.description.isEmpty)
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G14.description.isEmpty)
+            }
+        }
+
+        @Suite
+        struct `Edge Case` {
+            @Test
+            func `g3 rejects invalid`() {
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G3.isValid("!"))
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G3.isValid("-"))
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G3.isValid("ø"))
+                #expect(!IEEE.`1003`.UtilitySyntax.Guideline.G3.isValid(" "))
+            }
+        }
+
+        @Suite
+        struct Integration {}
+    }
+}
+
+enum `IEEE.1003.UtilitySyntax.Token Tests` {}
+
+extension `IEEE.1003.UtilitySyntax.Token Tests` {
+    @Suite
+    struct Test {
+        @Suite
+        struct Unit {
+            @Test
+            func `fixture helper round trips`() {
+                let a = IEEE.`1003`.UtilitySyntax.Token.fixture(.shortFlag("f"))
+                let b = IEEE.`1003`.UtilitySyntax.Token.fixture(.shortFlag("f"))
+                #expect(a == b)
+            }
+
+            @Test
+            func `short flags per character`() {
+                let a = IEEE.`1003`.UtilitySyntax.Token.fixture(.shortFlag("f"))
+                let b = IEEE.`1003`.UtilitySyntax.Token.fixture(.shortFlag("g"))
+                #expect(a != b)
+            }
+        }
+
+        @Suite
+        struct `Edge Case` {}
+
+        @Suite
+        struct Integration {}
+    }
+}
