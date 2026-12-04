@@ -1,4 +1,3 @@
-internal import Argument
 internal import Index
 public import Parser
 internal import Text

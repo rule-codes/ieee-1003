@@ -1,3 +1,2 @@
-@_exported public import IEEE_1003_Core
-@_exported public import IEEE_1003_Primitive
-@_exported public import IEEE_1003_UtilitySyntax
+@_exported public import IEEE
+@_exported public import Text

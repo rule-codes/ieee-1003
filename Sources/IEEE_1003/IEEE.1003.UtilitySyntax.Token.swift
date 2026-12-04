@@ -1,4 +1,3 @@
-internal import Argument
 public import Text
 
 extension IEEE.`1003`.UtilitySyntax {
