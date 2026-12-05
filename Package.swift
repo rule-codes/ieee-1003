@@ -50,7 +50,7 @@ let package = Package(
             name: "IEEE_1003 Test Support",
             dependencies: [
                 .target(name: "IEEE_1003"),
-                .product(name: "Text Test Support", package: "text"),
+                .product(name: "Text", package: "text"),
                 .product(name: "Index Test Support", package: "index"),
             ],
             path: "Tests/Support"
