@@ -1,6 +1,6 @@
 # ieee-1003
 
-Use this package when you need to split a command line's arguments into POSIX short options, option values and operands, following the Utility Syntax Guidelines of IEEE Std 1003.1 chapter 12. Start from `IEEE_1003.UtilitySyntax.Tokenizer`. It doesn't know which options your utility takes, so it doesn't bind values to options or support GNU long options. For a full argument parser built on it, use swift-arguments. For the POSIX system interfaces, use iso-9945.
+Use this package when you need to split a command line's arguments into POSIX short options, option values and operands, following the Utility Syntax Guidelines of IEEE Std 1003.1 chapter 12. Start from `IEEE_1003.UtilitySyntax.Tokenizer`. It doesn't know which options your utility takes, so it doesn't bind values to options or support GNU long options. For a full argument parser built on it, use command. For the POSIX system interfaces, use iso-9945.
 
 ## Laws
 
