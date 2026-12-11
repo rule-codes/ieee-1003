@@ -4,7 +4,7 @@ internal import Text
 
 extension IEEE.`1003`.UtilitySyntax {
 
-    public struct Tokenizer: Parsing {
+    @frozen public struct Tokenizer: Parsing {
 
         @inlinable
         public init() {}
@@ -89,7 +89,6 @@ extension IEEE.`1003`.UtilitySyntax.Tokenizer {
         return tokens
     }
 
-    /// Byte offsets only grow while tokenizing, so `end` never precedes `start`.
     static func range(from start: Text.Position, to end: Text.Position) -> Text.Range {
         do throws(Text.Range.Error) {
             return try Text.Range(start: start, end: end)

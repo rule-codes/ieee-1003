@@ -1,3 +1,3 @@
 extension IEEE {
-    public enum `1003` {}
+    @frozen public enum `1003` {}
 }

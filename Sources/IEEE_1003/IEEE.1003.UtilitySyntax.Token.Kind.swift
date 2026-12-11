@@ -1,6 +1,6 @@
 extension IEEE.`1003`.UtilitySyntax.Token {
 
-    public enum Kind: Sendable, Hashable, Equatable {
+    @frozen public enum Kind: Sendable, Hashable, Equatable {
 
         case shortFlag(Swift::Character)
 

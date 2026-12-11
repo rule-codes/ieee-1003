@@ -1,6 +1,6 @@
 extension IEEE.`1003`.UtilitySyntax {
 
-    public enum Error: Swift::Error, Sendable, Hashable, Equatable {
+    @frozen public enum Error: Swift::Error, Sendable, Hashable, Equatable {
 
         case invalidShortFlagCharacter(
             found: Swift::Character,

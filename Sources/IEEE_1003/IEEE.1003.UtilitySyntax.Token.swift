@@ -2,7 +2,7 @@ public import Text
 
 extension IEEE.`1003`.UtilitySyntax {
 
-    public struct Token: Sendable, Hashable, Equatable {
+    @frozen public struct Token: Sendable, Hashable, Equatable {
 
         public let kind: IEEE.`1003`.UtilitySyntax.Token.Kind
 

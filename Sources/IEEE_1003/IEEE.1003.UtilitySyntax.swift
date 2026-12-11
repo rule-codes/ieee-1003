@@ -1,4 +1,4 @@
 extension IEEE.`1003` {
 
-    public enum UtilitySyntax {}
+    @frozen public enum UtilitySyntax {}
 }

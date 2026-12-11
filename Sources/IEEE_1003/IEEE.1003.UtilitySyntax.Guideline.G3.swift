@@ -1,6 +1,6 @@
 extension IEEE.`1003`.UtilitySyntax.Guideline {
 
-    public enum G3 {}
+    @frozen public enum G3 {}
 }
 
 extension IEEE.`1003`.UtilitySyntax.Guideline.G3 {
