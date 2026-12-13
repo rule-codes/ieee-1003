@@ -13,12 +13,12 @@ let package = Package(
     ],
     products: [
         .library(
-            name: "IEEE_1003",
-            targets: ["IEEE_1003"]
+            name: "IEEE 1003",
+            targets: ["IEEE 1003"]
         ),
         .library(
-            name: "IEEE_1003 Test Support",
-            targets: ["IEEE_1003 Test Support"]
+            name: "IEEE 1003 Test Support",
+            targets: ["IEEE 1003 Test Support"]
         ),
     ],
     dependencies: [
@@ -38,7 +38,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "IEEE_1003",
+            name: "IEEE 1003",
             dependencies: [
                 .product(name: "IEEE", package: "ieee"),
                 .product(name: "Parser", package: "parser"),
@@ -47,16 +47,16 @@ let package = Package(
             ]
         ),
         .target(
-            name: "IEEE_1003 Test Support",
+            name: "IEEE 1003 Test Support",
             dependencies: [
-                .target(name: "IEEE_1003"),
+                .target(name: "IEEE 1003"),
                 .product(name: "Index Test Support", package: "index"),
             ],
             path: "Tests/Support"
         ),
         .testTarget(
-            name: "IEEE_1003 Tests",
-            dependencies: [.target(name: "IEEE_1003 Test Support")]
+            name: "IEEE 1003 Tests",
+            dependencies: [.target(name: "IEEE 1003 Test Support")]
         ),
     ],
     swiftLanguageModes: [.v6]

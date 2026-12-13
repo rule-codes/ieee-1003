@@ -20,6 +20,7 @@ extension IEEE.`1003`.UtilitySyntax.Tokenizer {
         _ input: inout [Swift::String]
     ) throws(IEEE.`1003`.UtilitySyntax.Error) -> [IEEE.`1003`.UtilitySyntax.Token] {
         var tokens: [IEEE.`1003`.UtilitySyntax.Token] = []
+        tokens.reserveCapacity(input.count)
         var byteOffset: Swift::UInt = 0
         var afterEndOfOptions = false
         var argvIndex: Swift::Int = 0
